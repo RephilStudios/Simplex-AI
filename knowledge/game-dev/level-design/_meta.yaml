@@ -1,0 +1,43 @@
+kind: discipline
+title: "Level Design & Player Psychology Discipline"
+use_when: "designing or adjusting levels, spawns, difficulty, pacing, reward cadence"
+applies_to: "level layouts, difficulty, pacing, player guidance, content tuning"
+summary: "Flow, guided attention, safe-space rhythm, fail-forward, and ordered difficulty levers."
+
+rules:
+  flow: |
+    Difficulty must track the player's growing skill. Every challenge spike
+    is followed by a recovery beat ('spike and dip'). A level that never
+    dips teaches nothing; a level that never spikes is unplayed.
+  guided-attention: |
+    Steer with 3-4 consistent cues, not 10 competing ones: light, geometry,
+    color, sound. One path should read as 'the' path at a glance. If the
+    player has to guess, the level failed to speak.
+  wayfinding: |
+    Landmarks on the horizon, clear sightlines to the next objective,
+    unambiguous decision points. Backtracking is acceptable; disorientation
+    is not.
+  learning-loop: |
+    Introduce a mechanic, reinforce it (same context), then vary it (new
+    context). Three beats minimum before a mechanic counts as learned.
+  safe-space-rhythm: |
+    Alternate pressure and safety deliberately. Define safe spaces explicitly
+    (geometry, light, or mechanic) — the player must be able to plan from one.
+  reward-cadence: |
+    Small reward every 30-60s, medium every 2-4min, one anchor reward per
+    session arc. Gaps without reward are where players quit.
+  fail-forward: |
+    Failure must be legible: the player should state why they died in one
+    sentence. Tune death cost (time, resources, progress) to the frustration
+    threshold, and always offer a cheaper retry than a full restart.
+  difficulty-levers: |
+    Tune in this order: information > position/timing > resources >
+    raw damage/HP. Raw stat tuning is the last lever and the least interesting.
+  pacing: |
+    Alternate action and exploration on a ~5min attention loop. Every zone
+    should raise a 'why am I here' question that the zone's exit answers.
+
+verification: |
+  Content-tuning tasks need a checkable artifact: a playtest log (death
+  points, retry counts, time-to-objective per zone) or the data table of
+  difficulty parameters changed. Paste it into the decision entry.

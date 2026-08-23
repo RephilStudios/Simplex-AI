@@ -1,0 +1,40 @@
+kind: discipline
+title: "Performance & Optimization Discipline"
+use_when: "writing, reviewing, or improving performance-sensitive game code"
+applies_to: "frame loops, rendering, physics, entity systems, any hot path"
+summary: "Measure-first optimization with hard frame budgets and allocation rules."
+
+rules:
+  measure-first: |
+    No optimization without data. Profile before you change: time the frame,
+    break it into subsystems, and record the numbers in a decision entry.
+    'Felt faster' is not a rationale.
+  frame-budget: |
+    60fps target = 16.6ms total, of which ~4ms is reserved for vblank/OS.
+    Budget the rest explicitly:
+      update/logic <= 4ms | physics <= 3ms | render (CPU) <= 6ms | audio/misc <= 2ms
+    Any subsystem over budget gets a plan + task, not a patch.
+  zero-allocation-steady-state: |
+    Steady-state update/render paths must not allocate. Pool entities, reuse
+    scratch buffers, pre-reserve containers. A frame spike is a bug: file a
+    mistake entry naming the allocation site.
+  spatial-partitioning: |
+    Neighbor queries must be O(1) amortized. Use a spatial hash with cell
+    size ~ mean entity radius; never brute-force N^2 beyond ~50 live entities.
+  batch-and-instance: |
+    One draw call per 100 visible meshes is a failure smell. Batch by
+    material, instance where possible, atlas small textures.
+  culling-and-lod: |
+    Cull frustum first, then distance, then occlusion if the scene demands it.
+    LOD thresholds belong in data (config), not in code.
+  memory-layout: |
+    Hot structures: struct-of-arrays, POD, no pointer chasing. Cache misses
+    show up as 'mysterious CPU spikes' — check layout before logic.
+  data-over-code: |
+    Tunable performance parameters (budgets, pool sizes, LOD distances) live
+    in data files designers can edit, not in code constants.
+
+verification: |
+  An optimization task's verifier must be a measurement: frame-time
+  percentiles (p50/p95/p99) or allocation counts before and after.
+  Paste both into the decision entry.

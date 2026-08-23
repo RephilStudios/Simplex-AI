@@ -1,0 +1,32 @@
+# Knowledge manifest — the ONLY knowledge file the agent reads at bootstrap.
+#
+# Every folder listed here is available context. The agent loads a folder's
+# contents only when the current task matches `applies_to` / `use_when`.
+#
+# To add a folder:
+#   1. put your material in knowledge/<folder>/
+#   2. give it a _meta.yaml (kind, summary, use_when, applies_to, rules)
+#   3. add a row below
+#   4. register it: python3 agent/memory.py --db simplex.db knowledge-register "<folder>" <kind>
+#
+# kinds: style (mimic conventions) | discipline (professional rules to follow)
+#        reference (consult material) | book (large reference, consult selectively)
+
+folders:
+  - folder: python-style
+    kind: style
+    applies_to: "**/*.py"
+    use_when: "before writing or refactoring any Python in this project"
+    summary: "Reference module to match for naming, module layout, docstrings, and error handling."
+
+  - folder: game-dev/optimization
+    kind: discipline
+    applies_to: "frame loops, rendering, physics, entity systems, any hot path"
+    use_when: "writing, reviewing, or improving performance-sensitive game code"
+    summary: "Measure-first optimization: frame budgets, zero-allocation steady state, partitioning, batching, layout."
+
+  - folder: game-dev/level-design
+    kind: discipline
+    applies_to: "level layouts, difficulty, pacing, player guidance, content tuning"
+    use_when: "designing or adjusting levels, spawns, difficulty curves, reward cadence"
+    summary: "Level design psychology: flow, guided attention, safe-space rhythm, fail-forward, difficulty levers."

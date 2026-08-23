@@ -1,0 +1,14 @@
+[Unit]
+Description=SIMPLEX panel (Proxmox control plane)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/simplex-ai/simpanel
+Environment=SIMPANEL_REPO_DIR=/root/simplex-ai
+Environment=SIMPANEL_TOKEN=change-me
+ExecStart=/usr/bin/python3 -m uvicorn app:app --host 0.0.0.0 --port 8771
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

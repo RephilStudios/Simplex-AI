@@ -1,0 +1,15 @@
+kind: style
+title: "Python style reference for this project"
+use_when: "before writing or refactoring any Python in this project"
+applies_to: "**/*.py"
+summary: "Match examples/sample_service.py exactly: naming, layout, docstrings, error handling."
+
+rules:
+  naming: "snake_case functions/vars, PascalCase classes, UPPER_SNAKE constants"
+  docstrings: "one-line summary on public functions; Args/Returns on non-trivial ones"
+  error-handling: "fail fast at boundaries (CLI, IO); domain code raises typed errors"
+  modules: "no more than ~300 lines per module; one responsibility per file"
+  imports: "stdlib, then third-party, then project; no wildcard imports"
+
+examples:
+  - examples/sample_service.py

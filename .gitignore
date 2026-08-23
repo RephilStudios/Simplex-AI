@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+simplex.db
+simplex.db-wal
+simplex.db-shm

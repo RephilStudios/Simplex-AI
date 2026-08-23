@@ -1,0 +1,23 @@
+# SIMPLEX sandbox — unprivileged Ubuntu 24.04.
+# Apply on the LXC host (or use scripts/setup-lxc.sh):
+#   lxc init images:ubuntu/24.04 simplex --config config/lxc/config.yaml
+#   lxc start simplex
+#
+# Networking: static bridge 10.66.66.0/24. Egress lockdown is applied
+# separately from config/lxc/simplex.nft by the setup script (it's removed
+# during one-time package install, then re-applied and the container restarted).
+architecture: x86_64
+config:
+  security.privileged: "false"
+  limits.cpu: "8"
+  limits.memory: 16GiB
+  limits.memory.enforce: "false"
+  lxc.net.0.type: bridge
+  lxc.net.0.name: eth0
+  lxc.net.0.host.ipv4.address: 10.66.66.1
+  lxc.net.0.ipv4.address: 10.66.66.10/24
+  lxc.net.0.ipv4.gateway: 10.66.66.1
+  lxc.net.0.ipv4.dhcp: "false"
+root:
+  path: /var/lib/lxc/simplex/rootfs
+  type: disk

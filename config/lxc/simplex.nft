@@ -1,0 +1,29 @@
+# SIMPLEX egress lockdown — applied to the container's network namespace.
+# policy drop: anything not explicitly accepted below is dropped.
+#
+# LAN mode (default, homelab): Ollama on the DGX Spark at 192.168.0.229.
+# Bridge mode: Ollama on the LXC bridge host (10.66.66.0/24:11434).
+# Tailnet mode: tailscaled in the container → 100.64.0.0/10 covers it
+#   (WireGuard peers use ephemeral ports, so the whole CGNAT range is the
+#   unit of control; tailscaled bootstrap itself needs egress 443 while it
+#   (re)connects).
+table ip filter {
+  chain output {
+    type filter hook output priority 0; policy drop;
+    ip daddr 127.0.0.0/8 accept
+    ct state established,related accept
+
+    # DNS -> bridge gateway
+    ip daddr 10.66.66.1 ip dport 53 accept
+
+    # Ollama — LAN (DGX Spark)
+    ip daddr 192.168.0.229 tcp dport 11434 accept
+
+    # Ollama (LXC bridge host mode)
+    ip daddr 10.66.66.0/24 tcp dport 11434 accept
+    ip daddr 10.66.66.0/24 udp dport 11434 accept
+
+    # Ollama (tailnet mode)
+    ip daddr 100.64.0.0/10 accept
+  }
+}

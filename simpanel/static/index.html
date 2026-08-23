@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>SIMPLEX panel</title>
+        <style>
+            :root {
+                --bg: #0a0a0a;
+                --panel: #131313;
+                --line: #262626;
+                --gold: #d4af37;
+                --text: #e8e6e3;
+                --dim: #8a8782;
+                --red: #e05252;
+                --green: #5cbf7a;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font:
+                    14px/1.5 ui-monospace,
+                    Consolas,
+                    monospace;
+            }
+            header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--line);
+            }
+            header h1 {
+                font-size: 15px;
+                margin: 0;
+                letter-spacing: 2px;
+                color: var(--gold);
+            }
+            header .sub {
+                color: var(--dim);
+                font-size: 12px;
+            }
+            main {
+                padding: 20px;
+                max-width: 1100px;
+                margin: 0 auto;
+                display: grid;
+                gap: 18px;
+            }
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 16px;
+            }
+            .card h2 {
+                font-size: 12px;
+                margin: 0 0 12px;
+                letter-spacing: 2px;
+                color: var(--gold);
+                text-transform: uppercase;
+            }
+            button {
+                background: #1c1a12;
+                color: var(--gold);
+                border: 1px solid #3a3220;
+                border-radius: 6px;
+                padding: 7px 14px;
+                font: inherit;
+                cursor: pointer;
+            }
+            button:hover {
+                background: #262216;
+            }
+            button.danger {
+                color: var(--red);
+                border-color: #4a2626;
+                background: #1c1212;
+            }
+            button:disabled {
+                opacity: 0.4;
+                cursor: default;
+            }
+            input,
+            textarea,
+            select {
+                background: #0e0e0e;
+                color: var(--text);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 8px 10px;
+                font: inherit;
+                width: 100%;
+            }
+            textarea {
+                min-height: 84px;
+                resize: vertical;
+            }
+            label {
+                display: block;
+                color: var(--dim);
+                font-size: 12px;
+                margin: 10px 0 4px;
+            }
+            .row {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            td,
+            th {
+                text-align: left;
+                padding: 8px 10px;
+                border-bottom: 1px solid var(--line);
+            }
+            th {
+                color: var(--dim);
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+            .status {
+                font-size: 12px;
+            }
+            .status.running {
+                color: var(--green);
+            }
+            .status.stopped {
+                color: var(--dim);
+            }
+            #log {
+                background: #050505;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 12px;
+                min-height: 120px;
+                max-height: 340px;
+                overflow: auto;
+                white-space: pre-wrap;
+                font-size: 12.5px;
+            }
+            .mem-item {
+                border-left: 2px solid var(--gold);
+                padding: 6px 10px;
+                margin: 8px 0;
+                background: #0e0e0e;
+                border-radius: 0 6px 6px 0;
+            }
+            .mem-item .dim {
+                color: var(--dim);
+            }
+            .tabs {
+                display: flex;
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+            .tabs button {
+                padding: 5px 12px;
+            }
+            .tabs button.active {
+                background: #2a2412;
+            }
+            #msg {
+                position: fixed;
+                right: 16px;
+                bottom: 16px;
+                background: #1c1a12;
+                border: 1px solid var(--gold);
+                color: var(--gold);
+                padding: 10px 16px;
+                border-radius: 8px;
+                display: none;
+                max-width: 480px;
+            }
+            .dot {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--red);
+                margin-right: 6px;
+            }
+            .dot.on {
+                background: var(--green);
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>SIMPLEX</h1>
+            <span class="sub" id="base">base template: …</span>
+            <span style="flex: 1"></span>
+            <input id="tokenIn" placeholder="secret" style="width: 160px" />
+            <button id="buildTpl" class="danger">
+                Build / rebuild base template (901)
+            </button>
+        </header>
+        <main>
+            <div class="card">
+                <h2>Workspaces</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>VMID</th>
+                            <th>Workspace</th>
+                            <th>Project</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="wsRows">
+                        <tr>
+                            <td colspan="5" style="color: var(--dim)">
+                                loading…
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>New workspace</h2>
+                <div class="row">
+                    <div style="flex: 2; min-width: 200px">
+                        <label>name</label
+                        ><input id="newName" placeholder="jump-runner" />
+                    </div>
+                    <div style="flex: 3; min-width: 260px">
+                        <label>example game (zip of the repo, optional)</label
+                        ><input type="file" id="newZip" accept=".zip" />
+                    </div>
+                    <div style="align-self: flex-end">
+                        <button id="createBtn" style="margin-top: 22px">
+                            Create
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="runCard" style="display: none">
+                <h2>Agent — <span id="runWho"></span></h2>
+                <label>prompt</label>
+                <textarea
+                    id="prompt"
+                    placeholder="work on <project>: …"
+                ></textarea>
+                <div class="row" style="margin-top: 10px">
+                    <button id="runBtn">Run agent</button>
+                    <span
+                        id="runState"
+                        class="dim"
+                        style="color: var(--dim)"
+                    ></span>
+                    <span style="flex: 1"></span>
+                    <button id="memBtn">Memory</button>
+                    <button id="harvestBtn">Harvest (download zip)</button>
+                    <button id="stopBtn">Stop CT</button>
+                    <button id="startBtn">Start CT</button>
+                    <button id="destroyBtn" class="danger">Destroy</button>
+                </div>
+            </div>
+
+            <div class="card" id="logCard" style="display: none">
+                <h2>Run log</h2>
+                <div id="log"></div>
+            </div>
+
+            <div class="card" id="memCard" style="display: none">
+                <h2>Memory</h2>
+                <div class="tabs">
+                    <button data-tab="plans" class="active">Plans</button>
+                    <button data-tab="mistakes">Mistakes</button>
+                    <button data-tab="decisions">Decisions</button>
+                    <button data-tab="files">File notes</button>
+                </div>
+                <div id="memBody"></div>
+            </div>
+        </main>
+        <div id="msg"></div>
+
+        <script>
+            const $ = (id) => document.getElementById(id);
+            const token = () => localStorage.getItem("simToken") || "";
+
+            async function api(path, opts = {}) {
+                opts.headers = Object.assign(
+                    {
+                        "X-SIM-TOKEN": token(),
+                        "Content-Type": "application/json",
+                    },
+                    opts.headers || {},
+                );
+                const r = await fetch(path, opts);
+                if (!r.ok) {
+                    let detail = r.statusText;
+                    try {
+                        detail = (await r.json()).detail || detail;
+                    } catch {}
+                    throw new Error(detail);
+                }
+                return r;
+            }
+
+            function toast(text, ok = true) {
+                const m = $("msg");
+                m.textContent = text;
+                m.style.display = "block";
+                m.style.borderColor = ok ? "var(--gold)" : "var(--red)";
+                m.style.color = ok ? "var(--gold)" : "var(--red)";
+                setTimeout(() => (m.style.display = "none"), 6000);
+            }
+
+            async function refresh() {
+                try {
+                    const d = await (await api("/api/workspaces")).json();
+                    $("base").innerHTML =
+                        `<span class="dot ${d.base_template ? "on" : ""}"></span>base template 901: ${d.base_template ? "present" : "MISSING"}`;
+                    $("buildTpl").disabled = d.base_template;
+                    const rows =
+                        d.workspaces
+                            .map(
+                                (w) => `
+      <tr>
+        <td>${w.vmid}</td><td>${w.name}</td><td>${w.project}</td>
+        <td class="status ${w.status === "running" ? "running" : "stopped"}">${w.status}</td>
+        <td>
+          <button data-act="open" data-vmid="${w.vmid}">Open</button>
+          ${
+              w.status === "running"
+                  ? `<button data-act="stop" data-vmid="${w.vmid}">Stop</button>`
+                  : `<button data-act="start" data-vmid="${w.vmid}">Start</button>`
+          }
+          <button data-act="destroy" data-vmid="${w.vmid}" class="danger">✕</button>
+        </td>
+      </tr>`,
+                            )
+                            .join("") ||
+                        '<tr><td colspan="5" style="color:var(--dim)">no workspaces yet — create one below</td></tr>';
+                    $("wsRows").innerHTML = rows;
+                } catch (e) {
+                    toast(e.message, false);
+                }
+            }
+
+            let sel = null,
+                poll = null,
+                logOffset = 0;
+
+            function openWS(vmid) {
+                sel = vmid;
+                logOffset = 0;
+                $("log").textContent = "";
+                $("runCard").style.display = "block";
+                $("runWho").textContent = vmid;
+                $("runBtn").disabled = false;
+                $("runState").textContent = "";
+                $("logCard").style.display = "block";
+                showMemTab();
+                startPoll();
+            }
+
+            function startPoll() {
+                stopPoll();
+                poll = setInterval(async () => {
+                    if (!sel) return;
+                    try {
+                        const d = await (
+                            await api(
+                                `/api/workspaces/${sel}/log?after=${logOffset}`,
+                            )
+                        ).json();
+                        if (d.lines.length) {
+                            const el = $("log");
+                            el.textContent += d.lines.join("\n") + "\n";
+                            el.scrollTop = el.scrollHeight;
+                            logOffset = d.total;
+                        }
+                        $("runState").textContent = d.running
+                            ? "● running…"
+                            : "○ finished";
+                        $("runBtn").disabled = d.running;
+                        if (!d.running && poll) refresh();
+                    } catch {}
+                }, 2500);
+                poll();
+            }
+            function stopPoll() {
+                if (poll) clearInterval(poll);
+                poll = null;
+            }
+
+            function showMemTab() {
+                const tab = document.querySelector(".tabs button.active")
+                    .dataset.tab;
+                let pack = window.__mem;
+                if (!pack) return;
+                const B = [];
+                if (tab === "plans") {
+                    B.push(
+                        ...(pack.active_plans.length
+                            ? pack.active_plans
+                                  .map(
+                                      (p) =>
+                                          `<div class="mem-item"><b>plan #${p.id}</b> [${p.slug}] — ${p.goal}
+       ${p.tasks.map((t) => `<div class="dim">task #${t.id} (${t.status}): ${t.description}<br>acceptance: ${t.acceptance} | verifier: ${t.verifier || "none"}</div>`).join("")}</div>`,
+                                  )
+                                  .join("")
+                            : '<div class="dim">no active plans</div>'),
+                    );
+                } else if (tab === "mistakes") {
+                    B.push(
+                        ...(pack.recent_mistakes.length
+                            ? pack.recent_mistakes
+                                  .map(
+                                      (m) =>
+                                          `<div class="mem-item"><b>${m.description}</b><div class="dim">cause: ${m.root_cause || "—"} | lesson: ${m.lesson || "—"}</div></div>`,
+                                  )
+                                  .join("")
+                            : '<div class="dim">clean so far</div>'),
+                    );
+                } else if (tab === "decisions") {
+                    B.push(
+                        ...(pack.recent_decisions.length
+                            ? pack.recent_decisions
+                                  .map(
+                                      (d) =>
+                                          `<div class="mem-item"><b>${d.summary}</b><div class="dim">why: ${d.rationale || "—"} | commit: ${d.commit_sha || "—"}</div></div>`,
+                                  )
+                                  .join("")
+                            : '<div class="dim">none yet</div>'),
+                    );
+                } else {
+                    B.push(
+                        ...(pack.file_notes.length
+                            ? pack.file_notes
+                                  .map(
+                                      (f) =>
+                                          `<div class="mem-item"><b>${f.path}</b><div class="dim">${f.summary || "—"} ${f.context_notes ? "· " + f.context_notes : ""}</div></div>`,
+                                  )
+                                  .join("")
+                            : '<div class="dim">none yet</div>'),
+                    );
+                }
+                $("memBody").innerHTML = B.join("");
+            }
+
+            async function loadMemory() {
+                try {
+                    window.__mem = await (
+                        await api(`/api/workspaces/${sel}/memory`)
+                    ).json();
+                    $("memCard").style.display = "block";
+                    showMemTab();
+                } catch (e) {
+                    toast(e.message, false);
+                }
+            }
+
+            $("wsRows").addEventListener("click", async (e) => {
+                const b = e.target.closest("button");
+                if (!b) return;
+                const vmid = b.dataset.vmid;
+                if (b.dataset.act === "open") {
+                    openWS(vmid);
+                    return;
+                }
+                if (b.dataset.act === "start") {
+                    await api(`/api/workspaces/${vmid}/start`, {
+                        method: "POST",
+                    });
+                    return refresh();
+                }
+                if (b.dataset.act === "stop") {
+                    await api(`/api/workspaces/${vmid}/stop`, {
+                        method: "POST",
+                    });
+                    return refresh();
+                }
+                if (b.dataset.act === "destroy") {
+                    const name = prompt(
+                        "Type the PROJECT name to destroy workspace " +
+                            vmid +
+                            ":",
+                    );
+                    if (!name) return;
+                    try {
+                        await api(`/api/workspaces/${vmid}/destroy`, {
+                            method: "POST",
+                            body: JSON.stringify({ confirm: name }),
+                        });
+                        toast("destroyed " + vmid);
+                    } catch (err) {
+                        toast(err.message, false);
+                    }
+                    return refresh();
+                }
+            });
+
+            $("buildTpl").onclick = async () => {
+                if (
+                    !confirm(
+                        "Build/rebuild base template 901? This takes a few minutes.",
+                    )
+                )
+                    return;
+                $("buildTpl").disabled = true;
+                toast("building template… (can take ~5 min)");
+                try {
+                    await api("/api/template", { method: "POST" });
+                    toast("template ready");
+                } catch (e) {
+                    toast(e.message, false);
+                }
+                refresh();
+            };
+
+            $("createBtn").onclick = async () => {
+                const name = $("newName").value.trim();
+                if (!name) return toast("give it a name", false);
+                $("createBtn").disabled = true;
+                try {
+                    const body = { name };
+                    const f = $("newZip").files[0];
+                    if (f) {
+                        body.game_zip = await new Promise((res) => {
+                            const fr = new FileReader();
+                            fr.onload = () => res(fr.result.split(",")[1]);
+                            fr.readAsDataURL(f);
+                        });
+                    }
+                    const d = await (
+                        await api("/api/workspaces", {
+                            method: "POST",
+                            body: JSON.stringify(body),
+                        })
+                    ).json();
+                    toast("workspace " + d.vmid + " ready");
+                    $("newName").value = "";
+                    $("newZip").value = "";
+                    await refresh();
+                    openWS(d.vmid);
+                } catch (e) {
+                    toast(e.message, false);
+                }
+                $("createBtn").disabled = false;
+            };
+
+            $("runBtn").onclick = async () => {
+                const prompt = $("prompt").value.trim();
+                if (!prompt) return toast("write a prompt first", false);
+                $("runBtn").disabled = true;
+                logOffset = 0;
+                $("log").textContent = "";
+                try {
+                    await api(`/api/workspaces/${sel}/run`, {
+                        method: "POST",
+                        body: JSON.stringify({ prompt }),
+                    });
+                    startPoll();
+                } catch (e) {
+                    toast(e.message, false);
+                    $("runBtn").disabled = false;
+                }
+            };
+
+            $("memBtn").onclick = loadMemory;
+            $("startBtn").onclick = async () => {
+                await api(`/api/workspaces/${sel}/start`, { method: "POST" });
+                refresh();
+            };
+            $("stopBtn").onclick = async () => {
+                await api(`/api/workspaces/${sel}/stop`, { method: "POST" });
+                refresh();
+            };
+            $("destroyBtn").onclick = async () => {
+                const name = prompt("Type the PROJECT name to destroy:");
+                if (!name) return;
+                try {
+                    await api(`/api/workspaces/${sel}/destroy`, {
+                        method: "POST",
+                        body: JSON.stringify({ confirm: name }),
+                    });
+                    stopPoll();
+                    sel = null;
+                    $("runCard").style.display = "none";
+                    $("memCard").style.display = "none";
+                    $("logCard").style.display = "none";
+                    toast("destroyed");
+                    refresh();
+                } catch (e) {
+                    toast(e.message, false);
+                }
+            };
+            $("harvestBtn").onclick = async () => {
+                try {
+                    const r = await fetch(`/api/workspaces/${sel}/harvest`, {
+                        method: "POST",
+                        headers: { "X-SIM-TOKEN": token() },
+                    });
+                    if (!r.ok) throw new Error("harvest failed");
+                    const blob = await r.blob();
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = "simplex-harvest.zip";
+                    a.click();
+                    toast("harvested");
+                } catch (e) {
+                    toast(e.message, false);
+                }
+            };
+
+            document.querySelector(".tabs").addEventListener("click", (e) => {
+                const b = e.target.closest("button");
+                if (!b) return;
+                document
+                    .querySelectorAll(".tabs button")
+                    .forEach((x) => x.classList.remove("active"));
+                b.classList.add("active");
+                showMemTab();
+            });
+
+            $("tokenIn").value = token();
+            $("tokenIn").onchange = () => {
+                localStorage.setItem("simToken", $("tokenIn").value.trim());
+                toast("secret saved in this browser");
+            };
+
+            refresh();
+        </script>
+    </body>
+</html>

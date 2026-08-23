@@ -1,0 +1,25 @@
+# SIMPLEX runtime config (read inside the sandbox).
+#
+# Ollama lives on the DGX Spark (homelab). Two reach paths:
+#   MODE=lan     DGX LAN IP 192.168.0.229:11434  (default; no DNS, simplest)
+#   MODE=tailnet DGX tailnet IP 100.87.92.23 / dgx.tail84b2bd.ts.net
+# The container's nftables allowlist covers both (see config/lxc/simplex.nft).
+ollama:
+  base_url: http://192.168.0.229:11434
+  # base_url: http://100.87.92.23:11434            # tailnet (needs tailscaled in container)
+  # base_url: http://dgx.tail84b2bd.ts.net:11434   # MagicDNS (needs DNS resolution)
+  api_path: /v1/chat/completions
+  # Running on the DGX right now — strong tool-caller, fast on GB10:
+  model: qwen3.6:35-a3b
+  max_tokens: 4096
+  temperature: 0.2
+  timeout_s: 900
+
+budget:
+  max_turns: 60 # hard cap per invocation (turn = one model call)
+  bootstrap_chars: 20000 # opening context budget (roughly 5k tokens)
+
+paths:
+  project_root: /project # where the project + SIMPLEX runtime live in the container
+  db: simplex.db
+  knowledge: knowledge
